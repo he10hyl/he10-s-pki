@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini Real PKI</title>
+  <style>
+    body{font-family:Arial,"Microsoft YaHei",sans-serif;max-width:920px;margin:36px auto;padding:0 18px;line-height:1.75;color:#202124;background:#fafafa}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+    code{background:#f1f3f4;padding:2px 6px;border-radius:6px}
+    a{color:#0969da;text-decoration:none} a:hover{text-decoration:underline}
+    h1,h2{line-height:1.25}.warn{color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:10px}
+  </style>
+</head>
+<body>
+  <h1>Mini Real PKI：一个真实但简化的 PKI 期末项目</h1>
+  <div class="card">
+    <h2>项目说明</h2>
+    <p>本项目使用 OpenSSL 建立一个真实的 X.509 Root CA，并由 Root CA 签发服务器证书和用户证书。项目包含证书签发、证书链验证、消息签名验签、CRL 吊销列表等基本 PKI 功能。</p>
+    <p class="warn">注意：本页面只发布公开材料。私钥文件不能上传到 GitHub。</p>
+  </div>
+  <div class="card">
+    <h2>公开证书与吊销列表</h2>
+    <ul>
+      <li><a href="certs/root.cert.pem">下载 Root CA 证书</a></li>
+      <li><a href="certs/server.cert.pem">下载 localhost 服务器证书</a></li>
+      <li><a href="certs/alice.cert.pem">下载 Alice 用户证书</a></li>
+      <li><a href="crl/root.crl.pem">下载 Root CA CRL 吊销列表</a></li>
+      <li><a href="ca-database.txt">查看 CA 证书数据库 index.txt</a></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>核心流程</h2>
+    <ol>
+      <li>生成 Root CA 私钥和自签名 Root CA 证书。</li>
+      <li>生成服务器和用户的私钥、CSR。</li>
+      <li>Root CA 审核并签发服务器证书和用户证书。</li>
+      <li>使用 Root CA 证书验证服务器证书和用户证书。</li>
+      <li>Alice 使用自己的私钥给消息签名，验证方使用 Alice 证书中的公钥验签。</li>
+      <li>吊销 Alice 证书，生成新的 CRL，再次验证时显示证书已吊销。</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>答辩演示命令</h2>
+    <p><code>bash scripts/01_init_and_issue.sh</code></p>
+    <p><code>bash scripts/02_verify.sh</code></p>
+    <p><code>bash scripts/03_signature_demo.sh</code></p>
+    <p><code>bash scripts/04_revoke_alice.sh</code></p>
+  </div>
+</body>
+</html>

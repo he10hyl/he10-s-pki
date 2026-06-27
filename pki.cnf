@@ -1,0 +1,86 @@
+# Mini Real PKI - OpenSSL CA configuration
+# This is a real X.509 CA config for course/lab use.
+# Do NOT publish files under pki/private/.
+
+[ ca ]
+default_ca = CA_default
+
+[ CA_default ]
+dir               = ./pki
+certs             = $dir/certs
+crl_dir           = $dir/crl
+new_certs_dir     = $dir/newcerts
+database          = $dir/index.txt
+serial            = $dir/serial
+crlnumber         = $dir/crlnumber
+RANDFILE          = $dir/private/.rand
+private_key       = $dir/private/root.key.pem
+certificate       = $dir/certs/root.cert.pem
+crl               = $dir/crl/root.crl.pem
+crl_extensions    = crl_ext
+default_crl_days  = 30
+default_md        = sha256
+name_opt          = ca_default
+cert_opt          = ca_default
+default_days      = 365
+preserve          = no
+policy            = policy_loose
+copy_extensions   = copy
+
+[ policy_loose ]
+countryName             = optional
+stateOrProvinceName     = optional
+localityName            = optional
+organizationName        = optional
+organizationalUnitName  = optional
+commonName              = supplied
+emailAddress            = optional
+
+[ req ]
+default_bits        = 2048
+distinguished_name  = req_distinguished_name
+string_mask         = utf8only
+default_md          = sha256
+prompt              = no
+
+[ req_distinguished_name ]
+C  = CN
+ST = Hubei
+L  = Wuhan
+O  = Mini Real PKI Lab
+OU = Course Project
+CN = Mini Real Root CA
+
+[ v3_ca ]
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always,issuer
+basicConstraints = critical, CA:true
+keyUsage = critical, digitalSignature, cRLSign, keyCertSign
+
+[ server_cert ]
+basicConstraints = CA:FALSE
+nsCertType = server
+nsComment = "Mini Real PKI Server Certificate"
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @alt_names
+# Replace the example URL after you know your GitHub Pages URL.
+crlDistributionPoints = URI:https://YOUR_GITHUB_USERNAME.github.io/mini-real-pki/crl/root.crl.pem
+
+[ user_cert ]
+basicConstraints = CA:FALSE
+nsComment = "Mini Real PKI User Certificate"
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer
+keyUsage = critical, digitalSignature, nonRepudiation
+extendedKeyUsage = clientAuth, emailProtection
+crlDistributionPoints = URI:https://YOUR_GITHUB_USERNAME.github.io/mini-real-pki/crl/root.crl.pem
+
+[ crl_ext ]
+authorityKeyIdentifier=keyid:always
+
+[ alt_names ]
+DNS.1 = localhost
+IP.1 = 127.0.0.1

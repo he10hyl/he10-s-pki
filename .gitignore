@@ -1,0 +1,10 @@
+# Private keys and local CA database must not be committed.
+pki/private/
+pki/index.txt*
+pki/serial*
+pki/crlnumber*
+pki/newcerts/
+pki/csr/
+demo/
+
+# Keep public certs/CRLs publishable under docs/ after generation.
