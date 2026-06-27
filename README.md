@@ -1,118 +1,119 @@
-# Mini Real PKI：真实但简化的 PKI 期末项目
+# 基于 OpenSSL 的简易私有 PKI 系统
 
-这个项目不是网页模拟器，而是用 OpenSSL 建立一个真实的 X.509 PKI：
+## 一、项目简介
 
-- Root CA 私钥与自签名 Root CA 证书
-- 服务器证书：localhost
-- 用户证书：Alice Student
-- CA 数据库：index.txt、serial、crlnumber
-- CRL 吊销列表
-- 证书链验证
-- 用户私钥签名与证书公钥验签
-- 一个可发布到 GitHub Pages 的静态证书仓库页面
+本项目实现了一个真实但简化的私有 PKI 系统。项目使用 OpenSSL 完成 Root CA 创建、证书签发、证书链验证、数字签名验签以及 CRL 证书吊销演示。
 
-## 1. 环境要求
+## 二、项目功能
 
-只需要 OpenSSL 和一个终端。
+本项目主要实现以下功能：
 
-Windows：建议安装 Git for Windows，然后用 Git Bash 运行脚本；如果 `openssl version` 不可用，再单独安装 OpenSSL。
-macOS/Linux：一般可以直接安装或使用系统包管理器安装 OpenSSL。
+1. 创建 Root CA 私钥
+2. 生成 Root CA 自签名证书
+3. 为服务器 localhost 签发服务器证书
+4. 为用户 Alice 签发用户证书
+5. 验证服务器证书和用户证书是否由 Root CA 签发
+6. 使用 Alice 私钥对消息进行数字签名
+7. 使用 Alice 证书中的公钥验证签名
+8. 吊销 Alice 用户证书
+9. 生成并验证 CRL 证书吊销列表
 
-检查命令：
-
-```bash
-openssl version
-```
-
-## 2. 一键生成 PKI
-
-```bash
-bash scripts/01_init_and_issue.sh
-```
-
-生成后的重要文件：
+## 三、项目结构
 
 ```text
-pki/private/root.key.pem       # Root CA 私钥，绝对不要上传
-pki/certs/root.cert.pem        # Root CA 证书，可以公开
-pki/private/server.key.pem     # 服务器私钥，绝对不要上传
-pki/certs/server.cert.pem      # 服务器证书，可以公开
-pki/private/alice.key.pem      # Alice 私钥，绝对不要上传
-pki/certs/alice.cert.pem       # Alice 用户证书，可以公开
-docs/certs/                    # 用于 GitHub Pages 发布的公开证书
-docs/crl/root.crl.pem          # 用于 GitHub Pages 发布的公开 CRL
+real_simple_pki/
+├── docs/                  # GitHub Pages 展示页面和公开证书
+├── scripts/               # PKI 操作脚本
+├── pki.cnf                # OpenSSL 配置文件
+├── README.md              # 项目说明
+├── .gitignore             # Git 忽略规则
+
+运行脚本后会生成：
+
+```text
+pki/
+├── private/               # 私钥目录，不能公开上传
+├── certs/                 # 证书目录
+├── csr/                   # 证书请求目录
+├── crl/                   # 证书吊销列表目录
+├── newcerts/              # CA 签发证书记录
+├── index.txt              # CA 数据库
+└── serial                 # 证书序列号文件
 ```
 
-## 3. 验证证书链
+## 四、运行环境
+
+推荐环境：
+
+* Windows 10 / Windows 11
+* Git Bash
+* OpenSSL
+
+
+
+## 五、运行步骤
+
+### 1. 初始化 PKI 并签发证书
+
+在项目根目录下运行：
+
+```bash
+MSYS_NO_PATHCONV=1 bash scripts/01_init_and_issue.sh
+```
+
+该脚本会自动完成 Root CA 创建、服务器证书签发、Alice 用户证书签发和初始 CRL 生成。
+
+### 2. 验证证书链
 
 ```bash
 bash scripts/02_verify.sh
 ```
 
-正常结果会看到：
+如果输出中出现：
 
 ```text
-pki/certs/server.cert.pem: OK
-pki/certs/alice.cert.pem: OK
+OK
 ```
 
-## 4. 消息签名与验签
+说明证书链验证成功。
+
+### 3. 演示数字签名和验签
 
 ```bash
 bash scripts/03_signature_demo.sh
 ```
 
-正常结果会看到：
+如果输出中出现：
 
 ```text
 Verified OK
 ```
 
-这一步说明：Alice 用自己的私钥签名，其他人用 Alice 证书中的公钥验证签名。
+说明 Alice 使用私钥签名成功，并且可以使用 Alice 证书中的公钥完成验签。
 
-## 5. 吊销 Alice 证书
+### 4. 演示证书吊销
 
 ```bash
 bash scripts/04_revoke_alice.sh
 ```
 
-如果看到类似下面的输出，说明 CRL 吊销演示成功：
+如果输出中出现：
 
 ```text
-error 23 at 0 depth lookup: certificate revoked
+certificate revoked
 ```
 
-## 6. 本地 HTTPS 演示
+说明 Alice 用户证书已经被吊销，CRL 验证成功。
 
-```bash
-bash scripts/05_local_https_demo.sh
-```
+## 六、项目原理说明
 
-然后打开另一个终端：
+PKI 的核心思想是通过可信的 CA 将用户身份和公钥绑定起来。用户自己生成密钥对后，CA 使用自己的私钥对用户证书进行签名。验证者只要信任 Root CA，就可以验证该 CA 签发的证书。
 
-```bash
-curl -k https://localhost:8443
-```
+本项目中，Root CA 负责签发服务器证书和 Alice 用户证书。Alice 可以使用自己的私钥对消息进行数字签名，其他人可以从 Alice 证书中提取公钥并验证签名。如果 Alice 的证书被吊销，系统可以通过 CRL 检查到该证书已经失效。
 
-`-k` 表示临时跳过浏览器/系统信任链检查，因为这个 Root CA 是你自己创建的，不是浏览器内置的公共 CA。
+## 七、项目不足
 
-## 7. 做成可分享链接
+本项目是一个简化版私有 PKI，主要用于课程实践和学习展示，不适合生产环境直接使用。项目没有实现企业级 RA 注册机构、OCSP 在线证书状态查询、TSA 时间戳服务，也没有实现完整的证书生命周期管理系统。
 
-1. 在 GitHub 新建仓库，例如 `mini-real-pki`。
-2. 上传本项目文件。
-3. 先运行 `bash scripts/01_init_and_issue.sh`，把 `docs/` 里的公开文件也上传。
-4. 千万不要上传 `pki/private/`。
-5. 进入仓库 Settings → Pages。
-6. Source 选择 Deploy from a branch。
-7. Branch 选择 `main`，Folder 选择 `/docs`。
-8. 保存后等待几分钟。
+但是本项目保留了 PKI 最核心的流程，包括 CA 建立、证书签发、证书验证、数字签名、证书吊销和 CRL 验证，因此能够较完整地展示 PKI 的基本工作机制。
 
-你的链接一般是：
-
-```text
-https://你的GitHub用户名.github.io/mini-real-pki/
-```
-
-## 8. 项目定位
-
-这是一个真实的简化 PKI，不是生产级 PKI。它真实生成 X.509 证书、真实维护 CA 数据库、真实生成 CRL、真实验证证书链和签名；但为了适合期末作业，没有加入 RA 审核系统、OCSP 在线查询、TSA 时间戳服务器、硬件密钥保护等复杂组件。
